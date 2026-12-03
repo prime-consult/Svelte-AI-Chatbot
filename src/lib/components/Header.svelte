@@ -45,7 +45,7 @@
 	<div class="flex items-center justify-end space-x-2">
 		<a
 			target="_blank"
-			href="https://github.com/jianyuan/sveltekit-ai-chatbot"
+			href="https://github.com/prime-consult/Svelte-AI-Chatbot"
 			rel="noopener noreferrer"
 			class={cn(buttonVariants({ variant: 'outline' }))}
 		>
@@ -53,7 +53,7 @@
 			<span class="ml-2 hidden md:flex">GitHub</span>
 		</a>
 		<a
-			href="https://github.com/jianyuan/sveltekit-ai-chatbot"
+			href="https://vercel.com/new/clone?repository-url=https://github.com/prime-consult/Svelte-AI-Chatbot"
 			target="_blank"
 			class={cn(buttonVariants())}
 		>

@@ -1,20 +1,27 @@
+import { env } from '$env/dynamic/private';
 import { SvelteKitAuth } from '@auth/sveltekit';
 import GitHub from '@auth/core/providers/github';
-import { GITHUB_ID, GITHUB_SECRET } from '$env/static/private';
+
+type GitHubProfile = {
+	id?: string | number;
+	avatar_url?: string;
+	picture?: string;
+};
 
 export const handle = SvelteKitAuth({
 	providers: [
-		// @ts-ignore
+		// @ts-ignore Auth.js provider typing mismatch with SvelteKitAuth
 		GitHub({
-			clientId: GITHUB_ID,
-			clientSecret: GITHUB_SECRET
+			clientId: env.GITHUB_ID,
+			clientSecret: env.GITHUB_SECRET
 		})
 	],
 	callbacks: {
 		async jwt({ token, profile }) {
-			if (profile?.id) {
-				token.id = `${profile.id}`;
-				token.image = profile.picture;
+			const githubProfile = profile as GitHubProfile | undefined;
+			if (githubProfile?.id) {
+				token.id = `${githubProfile.id}`;
+				token.image = githubProfile.avatar_url ?? githubProfile.picture ?? token.image;
 			}
 			return token;
 		},

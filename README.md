@@ -73,9 +73,3 @@ npm run dev -- --open
 ```
 
 Your app template should now be running on [localhost:5173](http://localhost:5173/).
-
-## Authors
-
-This template is heavily based on the [Next.js version](https://github.com/vercel-labs/ai-chatbot), with contributions from:
-
-- Jian Yuan Lee ([@jyuan](https://twitter.com/jyuan))

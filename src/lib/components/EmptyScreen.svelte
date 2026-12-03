@@ -18,6 +18,10 @@
 		{
 			heading: 'Draft an email',
 			message: `Draft an email to my boss about the following: \n`
+		},
+		{
+			heading: 'Debug my code',
+			message: `Help me debug this code and explain the issue:\n\n`
 		}
 	];
 </script>
@@ -28,8 +32,10 @@
 		<p class="mb-2 leading-normal text-muted-foreground">
 			This is an open source AI chatbot app template built with
 			<ExternalLink href="https://kit.svelte.dev">SvelteKit</ExternalLink> and
-			<ExternalLink href="https://vercel.com/storage/kv">Vercel KV</ExternalLink>
-			.
+			<ExternalLink href="https://vercel.com/storage/kv">Vercel KV</ExternalLink>.
+		</p>
+		<p class="mb-2 leading-normal text-muted-foreground">
+			Sign in to save chats, share read-only links, and manage history from the sidebar.
 		</p>
 		<p class="leading-normal text-muted-foreground">
 			You can start a conversation here or try the following examples:

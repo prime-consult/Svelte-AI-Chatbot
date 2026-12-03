@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { page } from '$app/stores';
 	import { Button } from '$lib/components/ui/button';
 	import { IconGitHub, IconSpinner } from '$lib/components/ui/icons';
 	import { cn } from '$lib/utils';
@@ -11,13 +12,15 @@
 	export { className as class };
 
 	let isLoading = false;
+
+	$: callbackUrl = $page.url.searchParams.get('redirect') || '/';
 </script>
 
 <Button
 	variant="outline"
 	on:click={() => {
 		isLoading = true;
-		signIn('github', { callbackUrl: `/` });
+		signIn('github', { callbackUrl });
 	}}
 	disabled={isLoading}
 	class={cn(className)}

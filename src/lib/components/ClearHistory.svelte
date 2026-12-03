@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { IconSpinner } from '$lib/components/ui/icons';
+	import { goto, invalidateAll } from '$app/navigation';
 	import {
 		AlertDialog,
 		AlertDialogAction,
@@ -12,17 +11,39 @@
 		AlertDialogTitle,
 		AlertDialogTrigger
 	} from '$lib/components/ui/alert-dialog';
-	import { goto } from '$app/navigation';
+	import { Button } from '$lib/components/ui/button';
+	import { IconSpinner } from '$lib/components/ui/icons';
 
-	let isOpen: boolean;
+	let isOpen = false;
 	let isPending = false;
+	let errorMessage = '';
+
+	async function clearHistory() {
+		isPending = true;
+		errorMessage = '';
+
+		try {
+			const response = await fetch('/api/chat?all=true', { method: 'DELETE' });
+			if (!response.ok) {
+				throw new Error('Failed to clear history');
+			}
+
+			isOpen = false;
+			await invalidateAll();
+			await goto('/');
+		} catch (error) {
+			errorMessage = error instanceof Error ? error.message : 'Something went wrong';
+		} finally {
+			isPending = false;
+		}
+	}
 </script>
 
 <AlertDialog bind:open={isOpen}>
 	<AlertDialogTrigger>
 		<Button variant="ghost" disabled={isPending}>
 			{#if isPending}
-				<IconSpinner className="mr-2" />
+				<IconSpinner class="mr-2" />
 			{/if}
 			Clear history
 		</Button>
@@ -34,25 +55,20 @@
 				This will permanently delete your chat history and remove your data from our servers.
 			</AlertDialogDescription>
 		</AlertDialogHeader>
+		{#if errorMessage}
+			<p class="text-sm text-destructive">{errorMessage}</p>
+		{/if}
 		<AlertDialogFooter>
 			<AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
 			<AlertDialogAction
 				disabled={isPending}
 				on:click={(event) => {
 					event.preventDefault();
-
-					// TODO: Clear chat history
-					isPending = true;
-					setTimeout(() => {
-						isPending = false;
-
-						isOpen = false;
-						goto('/');
-					}, 1000);
+					clearHistory();
 				}}
 			>
 				{#if isPending}
-					<IconSpinner className="mr-2 animate-spin" />
+					<IconSpinner class="mr-2 animate-spin" />
 				{/if}
 				Delete
 			</AlertDialogAction>

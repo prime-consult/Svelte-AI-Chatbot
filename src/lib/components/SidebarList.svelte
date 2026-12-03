@@ -4,9 +4,6 @@
 	import type { Chat } from '$lib/types';
 
 	export let chats: Chat[];
-
-	const removeChat = void 0;
-	const shareChat = void 0;
 </script>
 
 <div class="flex-1 overflow-auto">

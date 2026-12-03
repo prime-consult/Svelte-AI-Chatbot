@@ -56,7 +56,7 @@
 			<div class="-mx-1 my-1 h-px bg-muted" />
 			<MenuItem let:active>
 				<a
-					href="https://jianyuan.io"
+					href="https://github.com/prime-consult/Svelte-AI-Chatbot"
 					target="_blank"
 					rel="noopener noreferrer"
 					class={cn(
@@ -65,8 +65,8 @@
 						'inline-flex items-center justify-between w-full text-xs'
 					)}
 				>
-					jianyuan.IO
-					<IconExternalLink className="w-3 h-3 ml-auto" />
+					GitHub Repo
+					<IconExternalLink class="w-3 h-3 ml-auto" />
 				</a>
 			</MenuItem>
 			<MenuItem let:active>
@@ -81,7 +81,7 @@
 					)}
 				>
 					Vercel Homepage
-					<IconExternalLink className="w-3 h-3 ml-auto" />
+					<IconExternalLink class="w-3 h-3 ml-auto" />
 				</a>
 			</MenuItem>
 			<MenuItem let:active>

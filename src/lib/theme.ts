@@ -3,18 +3,43 @@ import { derived, writable } from 'svelte/store';
 
 export type Theme = 'system' | 'light' | 'dark';
 
-// TODO: Add a way to persist the theme in local storage
-// TODO: Add a way to watch for system theme changes
+const STORAGE_KEY = 'sveltekit-ai-chatbot-theme';
 
-export const theme = writable<Theme>('system');
-
-export const resolvedTheme = derived(theme, ($theme) => {
-	if ($theme === 'system') {
-		if (!browser) return 'light';
-		const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-			? 'dark'
-			: 'light';
-		return systemTheme === 'dark' ? 'dark' : 'light';
+function readStoredTheme(): Theme {
+	if (!browser) return 'system';
+	const stored = localStorage.getItem(STORAGE_KEY);
+	if (stored === 'light' || stored === 'dark' || stored === 'system') {
+		return stored;
 	}
-	return $theme;
+	return 'system';
+}
+
+function getSystemTheme(): 'light' | 'dark' {
+	if (!browser) return 'light';
+	return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+export const theme = writable<Theme>(readStoredTheme());
+
+if (browser) {
+	theme.subscribe((value) => {
+		localStorage.setItem(STORAGE_KEY, value);
+	});
+}
+
+export const resolvedTheme = derived(theme, ($theme, set) => {
+	if ($theme !== 'system') {
+		set($theme);
+		return;
+	}
+
+	set(getSystemTheme());
+
+	if (!browser) return;
+
+	const media = window.matchMedia('(prefers-color-scheme: dark)');
+	const onChange = () => set(getSystemTheme());
+
+	media.addEventListener('change', onChange);
+	return () => media.removeEventListener('change', onChange);
 });

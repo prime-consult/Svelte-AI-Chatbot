@@ -1,10 +1,14 @@
 <script lang="ts">
 	import ChatMessageActions from '$lib/components/ChatMessageActions.svelte';
 	import { IconOpenAI, IconUser } from '$lib/components/ui/icons';
+	import { renderMarkdown } from '$lib/markdown';
 	import { cn } from '$lib/utils';
 	import type { Message } from 'ai';
 
 	export let message: Message;
+
+	$: html =
+		message.role === 'assistant' ? renderMarkdown(message.content) : null;
 </script>
 
 <div class={cn('group relative mb-4 flex items-start md:-ml-12')} {...$$restProps}>
@@ -21,7 +25,13 @@
 		{/if}
 	</div>
 	<div class="ml-4 flex-1 space-y-2 overflow-hidden px-1">
-		{message.content}
+		{#if html}
+			<div class="prose prose-neutral dark:prose-invert break-words prose-p:leading-relaxed prose-pre:bg-muted prose-pre:text-foreground">
+				{@html html}
+			</div>
+		{:else}
+			<div class="whitespace-pre-wrap break-words">{message.content}</div>
+		{/if}
 	</div>
 	<ChatMessageActions {message} />
 </div>

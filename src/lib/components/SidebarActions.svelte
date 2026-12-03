@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
+	import { page } from '$app/stores';
 	import {
 		AlertDialog,
 		AlertDialogAction,
@@ -10,6 +11,7 @@
 		AlertDialogHeader,
 		AlertDialogTitle
 	} from '$lib/components/ui/alert-dialog';
+	import { badgeVariants } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		Dialog,
@@ -23,15 +25,79 @@
 	import { Tooltip, TooltipContent, TooltipTrigger } from '$lib/components/ui/tooltip';
 	import type { Chat } from '$lib/types';
 	import { cn, formatDate } from '$lib/utils';
-	import { badgeVariants } from '$lib/components/ui/badge';
 
 	export let chat: Chat;
 
 	let isShareDialogOpen = false;
 	let isSharePending = false;
+	let sharePath = chat.sharePath;
 
 	let isDeleteDialogOpen = false;
 	let isRemovePending = false;
+	let actionError = '';
+
+	$: shareUrl = sharePath ? new URL(sharePath, $page.url.origin).toString() : '';
+
+	async function copyShareLink() {
+		isSharePending = true;
+		actionError = '';
+
+		try {
+			if (!sharePath) {
+				const response = await fetch('/api/chat', {
+					method: 'PATCH',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ id: chat.id, action: 'share' })
+				});
+
+				if (!response.ok) {
+					throw new Error('Failed to create share link');
+				}
+
+				const payload = await response.json();
+				sharePath = payload.sharePath;
+				await invalidateAll();
+			}
+
+			if (!sharePath) {
+				throw new Error('Share path missing');
+			}
+
+			await navigator.clipboard.writeText(new URL(sharePath, $page.url.origin).toString());
+		} catch (error) {
+			actionError = error instanceof Error ? error.message : 'Unable to share chat';
+		} finally {
+			isSharePending = false;
+		}
+	}
+
+	async function deleteChat() {
+		isRemovePending = true;
+		actionError = '';
+
+		try {
+			const response = await fetch('/api/chat', {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: chat.id })
+			});
+
+			if (!response.ok) {
+				throw new Error('Failed to delete chat');
+			}
+
+			isDeleteDialogOpen = false;
+			await invalidateAll();
+
+			if ($page.params.id === chat.id) {
+				await goto('/');
+			}
+		} catch (error) {
+			actionError = error instanceof Error ? error.message : 'Unable to delete chat';
+		} finally {
+			isRemovePending = false;
+		}
+	}
 </script>
 
 <div class="space-x-1">
@@ -77,23 +143,21 @@
 					{formatDate(chat.createdAt)} · {chat.messages.length} messages
 				</div>
 			</div>
+			{#if actionError}
+				<p class="text-sm text-destructive">{actionError}</p>
+			{/if}
 			<DialogFooter class="items-center">
-				{#if chat.sharePath}
+				{#if sharePath}
 					<a
-						href={chat.sharePath}
+						href={sharePath}
 						class={cn(badgeVariants({ variant: 'secondary' }), 'mr-auto')}
 						target="_blank"
 					>
 						<IconUsers class="mr-2" />
-						{chat.sharePath}
+						{shareUrl}
 					</a>
 				{/if}
-				<Button
-					disabled={isSharePending}
-					on:click={() => {
-						// TODO: Implement sharing
-					}}
-				>
+				<Button disabled={isSharePending} on:click={copyShareLink}>
 					{#if isSharePending}
 						<IconSpinner class="mr-2 animate-spin" />
 						Copying...
@@ -113,18 +177,16 @@
 					This will permanently delete your chat message and remove your data from our servers.
 				</AlertDialogDescription>
 			</AlertDialogHeader>
+			{#if actionError}
+				<p class="text-sm text-destructive">{actionError}</p>
+			{/if}
 			<AlertDialogFooter>
 				<AlertDialogCancel disabled={isRemovePending}>Cancel</AlertDialogCancel>
 				<AlertDialogAction
 					disabled={isRemovePending}
-					on:click={async (event) => {
+					on:click={(event) => {
 						event.preventDefault();
-
-						// TODO: Implement message deletion
-
-						isDeleteDialogOpen = false;
-						goto('/', { invalidateAll: true });
-						// TODO: Toast
+						deleteChat();
 					}}
 				>
 					{#if isRemovePending}
